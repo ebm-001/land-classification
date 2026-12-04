@@ -29,6 +29,10 @@ FEATURE_NAMES = [
     "amp-green",
     "amp-blue",
     "amp-nir",
+    "frac-red",
+    "frac-green",
+    "frac-blue",
+    "frac-nir"
 ]
 
 
@@ -62,7 +66,7 @@ def read_data(
         labels.append(1)
         names.append(npy_file.stem)
 
-    non_cultivated_path = Path(path) / "non_cultivated"
+    non_cultivated_path = Path(path) / "noncultivated"
     npy_files = non_cultivated_path.glob("*.npy")
     for npy_file in npy_files:
         video = read_video(npy_file)
@@ -92,18 +96,30 @@ def plot_timeseries(video: np.ndarray) -> tuple[Figure, Axes]:
     return fig, ax
 
 
-def boxplot_features(features: np.ndarray) -> tuple[Figure, Axes]:
-    fig, ax = plt.subplots(figsize=(20, 10))
-    ax.boxplot(features, tick_labels=FEATURE_NAMES)
-    ax.tick_params(axis="x", rotation=90)
-    ax.set_xlabel("Feature")
-    ax.set_ylabel("Value")
+def boxplot_features(features: np.ndarray, labels: np.ndarray) -> Figure:
+    fig, axes = plt.subplots(2, 1, figsize=(20, 10))
+    flat_axes = axes.flatten()
+    
+    features_0 = features[labels == 0, :]
+    flat_axes[0].boxplot(features_0, tick_labels=FEATURE_NAMES)
+    flat_axes[0].tick_params(axis="x", rotation=90)
+    flat_axes[0].set_xlabel("Feature")
+    flat_axes[0].set_ylabel("Value")
+    flat_axes[0].set_title("Non Cultivated")
+
+    features_1 = features[labels == 1, :]
+    flat_axes[1].boxplot(features_1, tick_labels=FEATURE_NAMES)
+    flat_axes[1].tick_params(axis="x", rotation=90)
+    flat_axes[1].set_xlabel("Feature")
+    flat_axes[1].set_ylabel("Value")
+    flat_axes[1].set_title("Cultivated")
+    
     fig.tight_layout()
-    return fig, ax
+    return fig
 
 
 def plot_feature_scatter(features: np.ndarray, labels: np.ndarray) -> Figure:
-    nrows = 5
+    nrows = 6
     ncols = 4
     F = features.shape[1]
     fig, axes = plt.subplots(nrows, ncols, figsize=(5 * ncols, 4 * nrows))
@@ -123,7 +139,7 @@ def plot_feature_scatter(features: np.ndarray, labels: np.ndarray) -> Figure:
 
 
 def plot_feature_density(features: np.ndarray, labels: np.ndarray) -> Figure:
-    nrows = 5
+    nrows = 6
     ncols = 4
     F = features.shape[1]
     fig, axes = plt.subplots(nrows, ncols, figsize=(5 * ncols, 4 * nrows))
@@ -157,13 +173,16 @@ def plot_feature_density(features: np.ndarray, labels: np.ndarray) -> Figure:
 
 
 def get_features(video: np.ndarray) -> np.ndarray:
+    threshold = 0.5
     means = np.nanmean(video, axis=0)
     stds = np.nanstd(video, axis=0)
     mins = np.nanmin(video, axis=0)
     maxs = np.nanmax(video, axis=0)
     amps = maxs - mins
+    mask = video >= threshold
+    fraction = np.count_nonzero(mask, axis=0) / video.shape[0]
 
-    features = np.concatenate([means, stds, mins, maxs, amps])
+    features = np.concatenate([means, stds, mins, maxs, amps, fraction])
     return features
 
 

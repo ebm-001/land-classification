@@ -3,9 +3,7 @@ from pathlib import Path
 
 import joblib
 import numpy as np
-from sklearn.datasets import make_classification
 from sklearn.metrics import accuracy_score, precision_score, recall_score
-from sklearn.model_selection import train_test_split
 
 from model import fit_model
 from utils import compute_features, plot_loss_curve, read_data
@@ -16,18 +14,13 @@ def main(cliargs: argparse.Namespace) -> None:
     validation_data_path = Path(cliargs.validation_data_path)
     output_path = Path(cliargs.output_path)
 
-    # videos, labels, _ = read_data(train_data_path)
-    # y_train = np.array(labels)
-    # X_train = compute_features(videos)
-    #
-    # videos, labels, _ = read_data(validation_data_path)
-    # y_val = np.array(labels)
-    # X_val = compute_features(videos)
+    videos, labels, _ = read_data(train_data_path)
+    y_train = np.array(labels)
+    X_train = compute_features(videos)
 
-    X, y = make_classification(n_samples=1000, n_features=5, random_state=42)
-    X_train, X_val, y_train, y_val = train_test_split(
-        X, y, test_size=0.25, random_state=42
-    )
+    videos, labels, _ = read_data(validation_data_path)
+    y_val = np.array(labels)
+    X_val = compute_features(videos)
 
     classifier, best_loss, train_losses, test_losses = fit_model(
         cliargs.model_type,
@@ -67,7 +60,7 @@ def parse_args() -> argparse.Namespace:
         "--model-type",
         required=True,
         type=str,
-        choices=["log_loss", "hinge", "perceptron"],
+        choices=["log_loss", "hinge"],
     )
     parser.add_argument("--nepochs", required=True, type=int)
     parser.add_argument("--tolerance", required=True, type=float)

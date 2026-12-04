@@ -2,13 +2,13 @@ from typing import Literal
 
 import numpy as np
 from sklearn.linear_model import SGDClassifier
-from sklearn.metrics import log_loss
+from sklearn.metrics import hinge_loss, log_loss
 from sklearn.utils import shuffle
 from tqdm import tqdm
 
 
 def fit_model(
-    model_type: Literal["log_loss", "hinge", "perceptron"],
+    model_type: Literal["log_loss", "hinge"],
     n_epochs: int,
     X_train: np.ndarray,
     y_train: np.ndarray,
@@ -39,12 +39,19 @@ def fit_model(
         X_shuf, y_shuf = shuffle(X_train, y_train, random_state=epoch)
         classifier.partial_fit(X_shuf, y_shuf, classes=[0, 1])
 
-        y_prob_train = classifier.predict_proba(X_train)
-        y_prob_test = classifier.predict_proba(X_test)
+        if model_type == "log_loss":
+            y_prob_train = classifier.predict_proba(X_train)
+            y_prob_test = classifier.predict_proba(X_test)
+            cur_loss = log_loss(y_test, y_prob_test)
+            cur_train_loss = log_loss(y_train, y_prob_train)
+        else:
+            y_prob_train = classifier.decision_function(X_train)
+            y_prob_test = classifier.decision_function(X_test)
+            cur_loss = hinge_loss(y_test, y_prob_test, labels=[0, 1])
+            cur_train_loss = hinge_loss(y_train, y_prob_train, labels=[0, 1])
 
-        cur_loss = log_loss(y_test, y_prob_test)
-        train_losses.append(log_loss(y_train, y_prob_train))
-        test_losses.append(log_loss(y_test, y_prob_test))
+        train_losses.append(cur_train_loss)
+        test_losses.append(cur_loss)
 
         # y_pred_test = np.argmax(y_prob_test, axis=1)
         # test_accuracies.append(accuracy_score(y_test, y_pred_test))
