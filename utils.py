@@ -196,6 +196,21 @@ def compute_features(videos: list[np.ndarray]) -> np.ndarray:
     return feature_matrix
 
 
+def select_features(features: np.ndarray, names: list[str]) -> np.ndarray:
+    if len(names) == 0:
+        return features
+
+    indices = []
+    for name in names:
+        idx = FEATURE_NAMES.index(name)
+        indices.append(idx)
+
+    selected = features[:, indices]
+
+    return selected
+
+
+
 def plot_loss_curve(train_losses: list[float], test_losses: list[float]) -> Figure:
     fig, ax = plt.subplots()
     ax.plot(range(len(train_losses)), train_losses, label="Train Loss")
