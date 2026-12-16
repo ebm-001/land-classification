@@ -35,6 +35,7 @@ def run(cliargs: argparse.Namespace) -> None:
         )
         crs = dset.crs
 
+    arr = arr[0]
     squares_ag = find_all_squares((arr == 81) | (arr == 82), 20)
     squares_nonag = find_all_squares((arr != 81) & (arr != 82), 20)
 
