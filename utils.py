@@ -214,7 +214,7 @@ def select_features(features: np.ndarray, names: list[str]) -> np.ndarray:
 def plot_loss_curve(train_losses: list[float], test_losses: list[float]) -> Figure:
     fig, ax = plt.subplots()
     ax.plot(range(len(train_losses)), train_losses, label="Train Loss")
-    ax.plot(range(len(test_losses)), test_losses, label="Test Loss")
+    ax.plot(range(len(test_losses)), test_losses, label="Val Loss")
     ax.set_xlabel("Epoch")
     ax.set_ylabel("Loss")
     fig.legend()
